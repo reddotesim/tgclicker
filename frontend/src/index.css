@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-slate-950 text-white font-sans overflow-x-hidden select-none;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    /* Prevent rubber banding on iOS/Telegram Mini App */
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Custom premium classes */
+.glass-panel {
+  @apply bg-slate-900/60 backdrop-blur-md border border-white/10 shadow-2xl shadow-black/50;
+}
+
+.glow-btn {
+  @apply transition-all duration-300 active:scale-95 shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/40;
+}
+
+.text-glow {
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.6), 0 0 20px rgba(56, 189, 248, 0.4);
+}
+
+.text-glow-gold {
+  text-shadow: 0 0 10px rgba(234, 179, 8, 0.6), 0 0 20px rgba(234, 179, 8, 0.4);
+}
+
+/* Floating number animation for clicker */
+@keyframes floatUp {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-100px) scale(0.8);
+  }
+}
+
+.float-number {
+  position: absolute;
+  pointer-events: none;
+  animation: floatUp 0.8s ease-out forwards;
+  font-weight: 800;
+  @apply text-2xl select-none;
+}
+
+/* Custom scrollbar for desktop preview */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-slate-950;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-800 rounded-full hover:bg-slate-700;
+}

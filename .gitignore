@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+/.pnp
+.pnp.js
+
+# Testing
+/coverage
+
+# Production Build Outputs
+dist/
+build/
+backend/dist/
+frontend/dist/
+
+# Local database file
+backend/local_database.json
+*.db
+*.sqlite
+
+# Environment variables and secrets
+.env
+.env.local
+.env.production
+.env.*.local
+backend/.env
+frontend/.env
+
+# IDE and Editor settings
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS files
+Thumbs.db
+ehthumbs.db
+Desktop.ini

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TG Clicker - Admin Console</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: radial-gradient(circle at top, #0f172a 0%, #020617 100%);
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .text-glow-red {
+      text-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+    }
+    .text-glow-cyan {
+      text-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+    }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen pb-12">
+
+  <!-- Header -->
+  <header class="max-w-6xl mx-auto px-4 pt-8 pb-4">
+    <div class="glass-panel rounded-3xl p-6 flex justify-between items-center shadow-xl">
+      <div class="flex items-center space-x-4">
+        <div class="bg-red-500/20 p-3 rounded-2xl border border-red-500/30 text-red-500 animate-pulse">
+          <i data-lucide="shield-alert" class="w-8 h-8"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-black tracking-wider text-glow-red text-red-500">TG CLICKER CONTROL DECK</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Local Administration & Operations console • Port 8889</p>
+        </div>
+      </div>
+      <button onclick="fetchUsers()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 active:scale-95 border border-white/5 rounded-xl font-bold text-xs flex items-center space-x-2 transition-all">
+        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+        <span>Reload Database</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Container -->
+  <main class="max-w-6xl mx-auto px-4 mt-6">
+    <!-- Stats Cards Summary -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div class="glass-panel rounded-2xl p-5 flex items-center justify-between">
+        <div>
+          <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Players</span>
+          <h2 id="stat-total-players" class="text-3xl font-black text-cyan-400 text-glow-cyan mt-1">0</h2>
+        </div>
+        <div class="bg-cyan-500/10 p-3 rounded-xl text-cyan-400">
+          <i data-lucide="users" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-5 flex items-center justify-between">
+        <div>
+          <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Taps Minted</span>
+          <h2 id="stat-total-balance" class="text-3xl font-black text-amber-400 mt-1">0</h2>
+        </div>
+        <div class="bg-amber-500/10 p-3 rounded-xl text-amber-400">
+          <i data-lucide="coins" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-5 flex items-center justify-between">
+        <div>
+          <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Mining Speed</span>
+          <h2 id="stat-total-speed" class="text-3xl font-black text-emerald-400 mt-1">0/h</h2>
+        </div>
+        <div class="bg-emerald-500/10 p-3 rounded-xl text-emerald-400">
+          <i data-lucide="cpu" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-5 flex items-center justify-between border-red-500/20">
+        <div>
+          <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Flagged Cheaters</span>
+          <h2 id="stat-cheaters" class="text-3xl font-black text-red-400 text-glow-red mt-1">0</h2>
+        </div>
+        <div class="bg-red-500/10 p-3 rounded-xl text-red-400">
+          <i data-lucide="ban" class="w-6 h-6"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Players Table -->
+    <div class="glass-panel rounded-3xl overflow-hidden shadow-2xl">
+      <div class="p-6 border-b border-white/5 flex justify-between items-center bg-slate-900/40">
+        <h3 class="font-extrabold text-lg flex items-center space-x-2">
+          <i data-lucide="database" class="w-5 h-5 text-slate-400"></i>
+          <span>Registered Players</span>
+        </h3>
+        <span class="text-[10px] bg-slate-800 border border-white/5 text-slate-400 px-3 py-1 rounded-full font-bold">
+          Active Database Session
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-950/40 text-[10px] text-slate-400 font-bold uppercase tracking-wider border-b border-white/5">
+              <th class="py-4 px-6">Player Detail</th>
+              <th class="py-4 px-6 text-right">Balance (TG)</th>
+              <th class="py-4 px-6 text-right">Tap Value</th>
+              <th class="py-4 px-6 text-right">Mining Speed</th>
+              <th class="py-4 px-6 text-center">Status</th>
+              <th class="py-4 px-6 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-table-body" class="divide-y divide-white/5">
+            <!-- Dynamic Users go here -->
+            <tr>
+              <td colspan="6" class="py-12 text-center text-slate-500">
+                <div class="flex flex-col items-center space-y-2">
+                  <i data-lucide="loader-2" class="w-8 h-8 animate-spin text-cyan-500"></i>
+                  <span>Syncing database tables...</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Edit User Modal -->
+  <div id="edit-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden px-4">
+    <div class="glass-panel rounded-3xl p-6 w-full max-w-md relative overflow-hidden animate-[scaleUp_0.2s_ease-out]">
+      <!-- Background Ambient Light -->
+      <div class="absolute top-0 right-0 w-32 h-32 bg-cyan-500/10 rounded-full blur-2xl -mr-10 -mt-10"></div>
+      
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="font-extrabold text-xl flex items-center space-x-2">
+          <i data-lucide="edit-3" class="text-cyan-400 w-5 h-5"></i>
+          <span>Modify Player State</span>
+        </h3>
+        <button onclick="closeEditModal()" class="text-slate-400 hover:text-white transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="edit-form" onsubmit="submitEdit(event)" class="space-y-4 max-h-[80vh] overflow-y-auto pr-2">
+        <input type="hidden" id="edit-tg-id">
+
+        <div>
+          <label class="block text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-1">Telegram ID</label>
+          <input type="text" id="display-tg-id" class="w-full bg-slate-950/80 border border-white/5 px-4 py-2 rounded-xl text-slate-500 font-mono text-sm cursor-not-allowed" readonly>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-1">First Name</label>
+            <input type="text" id="display-first-name" class="w-full bg-slate-950/80 border border-white/5 px-4 py-2 rounded-xl text-slate-400 text-sm cursor-not-allowed" readonly>
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-1">Username</label>
+            <input type="text" id="display-username" class="w-full bg-slate-950/80 border border-white/5 px-4 py-2 rounded-xl text-slate-400 text-sm cursor-not-allowed" readonly>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-1">Balance</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-2.5 text-[10px] font-black text-cyan-400">TG</span>
+            <input type="number" step="0.01" id="edit-balance" class="w-full bg-slate-950 border border-white/10 focus:border-cyan-500/50 pl-10 pr-4 py-2 rounded-xl text-slate-100 text-sm font-semibold focus:outline-none transition-colors" required>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-1">Tap Value</label>
+            <input type="number" step="0.1" id="edit-click-power" class="w-full bg-slate-950 border border-white/10 focus:border-cyan-500/50 px-4 py-2 rounded-xl text-slate-100 text-sm font-semibold focus:outline-none transition-colors" required>
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-1">Mining Speed (hr)</label>
+            <input type="number" step="1" id="edit-passive-income" class="w-full bg-slate-950 border border-white/10 focus:border-cyan-500/50 px-4 py-2 rounded-xl text-slate-100 text-sm font-semibold focus:outline-none transition-colors" required>
+          </div>
+        </div>
+
+        <!-- Upgrades Section -->
+        <div class="border-t border-white/5 pt-3">
+          <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Upgrade Levels</h4>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[9px] text-slate-500 mb-1">Multitap</label>
+              <input type="number" min="0" step="1" id="edit-upgrade-multitap" class="w-full bg-slate-950 border border-white/10 focus:border-cyan-500/50 px-3 py-1.5 rounded-lg text-slate-100 text-xs font-semibold focus:outline-none transition-colors" required>
+            </div>
+            <div>
+              <label class="block text-[9px] text-slate-500 mb-1">Auto-Click</label>
+              <input type="number" min="0" step="1" id="edit-upgrade-autoclicker" class="w-full bg-slate-950 border border-white/10 focus:border-cyan-500/50 px-3 py-1.5 rounded-lg text-slate-100 text-xs font-semibold focus:outline-none transition-colors" required>
+            </div>
+            <div>
+              <label class="block text-[9px] text-slate-500 mb-1">TG Mine</label>
+              <input type="number" min="0" step="1" id="edit-upgrade-tonmine" class="w-full bg-slate-950 border border-white/10 focus:border-cyan-500/50 px-3 py-1.5 rounded-lg text-slate-100 text-xs font-semibold focus:outline-none transition-colors" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Booster Section -->
+        <div class="border-t border-white/5 pt-3">
+          <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">3x Click Booster</h4>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[9px] text-slate-500 mb-1">Set Booster State</label>
+              <select id="edit-booster-state" class="w-full bg-slate-950 border border-white/10 focus:border-cyan-500/50 px-2 py-1.5 rounded-lg text-slate-100 text-xs font-semibold focus:outline-none transition-colors">
+                <option value="keep">Keep Current Expiry</option>
+                <option value="none">Deactivate Booster</option>
+                <option value="5min">Activate (5 Min)</option>
+                <option value="30min">Activate (30 Min)</option>
+                <option value="24h">Activate (24 Hours)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[9px] text-slate-500 mb-1">Current Expiry</label>
+              <div id="display-booster-expiry" class="text-[10px] py-1.5 font-mono">None</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/60 p-3 border border-white/5 rounded-xl flex items-center justify-between mt-2">
+          <div>
+            <h4 class="font-bold text-xs">Flag as Cheater</h4>
+            <p class="text-[9px] text-slate-500">Locks account out of game sessions</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="edit-flagged" class="sr-only peer">
+            <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-400 after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600 peer-checked:after:bg-white"></div>
+          </label>
+        </div>
+
+        <div class="flex space-x-3 pt-3 border-t border-white/5 mt-3">
+          <button type="button" onclick="closeEditModal()" class="w-1/2 py-2.5 bg-slate-800 hover:bg-slate-700 rounded-xl font-bold text-xs transition-colors">
+            Cancel
+          </button>
+          <button type="submit" class="w-1/2 py-2.5 bg-cyan-500 hover:bg-cyan-600 rounded-xl font-bold text-xs text-slate-950 transition-colors shadow-lg shadow-cyan-500/10">
+            Apply Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JS Code -->
+  <script>
+    let players = [];
+
+    // On load, fetch users
+    document.addEventListener("DOMContentLoaded", () => {
+      fetchUsers();
+    });
+
+    async function fetchUsers() {
+      const tbody = document.getElementById('users-table-body');
+      try {
+        const response = await fetch('/api/admin/users');
+        if (!response.ok) throw new Error('API fetch failed');
+        players = await response.json();
+        renderDashboard();
+      } catch (err) {
+        console.error(err);
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-12 text-center text-red-400">
+              <div class="flex flex-col items-center space-y-2">
+                <i data-lucide="alert-triangle" class="w-8 h-8"></i>
+                <span>Database Sync Failed. Make sure localhost:8889 backend is running.</span>
+              </div>
+            </td>
+          </tr>
+        `;
+        lucide.createIcons();
+      }
+    }
+
+    function renderDashboard() {
+      // Calculate Stats
+      const totalPlayers = players.length;
+      let totalBalance = 0;
+      let totalSpeed = 0;
+      let cheaters = 0;
+
+      players.forEach(p => {
+        totalBalance += parseFloat(p.balance || 0);
+        totalSpeed += parseFloat(p.passiveIncomePerHour || 0);
+        if (p.flaggedAsCheater) cheaters++;
+      });
+
+      document.getElementById('stat-total-players').innerText = totalPlayers.toLocaleString();
+      document.getElementById('stat-total-balance').innerText = Math.floor(totalBalance).toLocaleString();
+      document.getElementById('stat-total-speed').innerText = `+${totalSpeed.toLocaleString()}/h`;
+      document.getElementById('stat-cheaters').innerText = cheaters.toLocaleString();
+
+      // Render Table rows
+      const tbody = document.getElementById('users-table-body');
+      if (players.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-12 text-center text-slate-500">
+              No registered players found. Start the Telegram Bot or run GET /api/me to register a user.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = players.map(p => {
+        const statusBadge = p.flaggedAsCheater 
+          ? `<span class="bg-red-500/10 border border-red-500/30 text-red-500 text-[9px] px-2 py-0.5 rounded font-black uppercase tracking-wider">Flagged</span>`
+          : `<span class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[9px] px-2 py-0.5 rounded font-black uppercase tracking-wider">Active</span>`;
+
+        const isBoosterActive = p.boosterExpiresAt && new Date(p.boosterExpiresAt) > new Date();
+        const boosterBadge = isBoosterActive 
+          ? `<span class="bg-amber-500/20 border border-amber-500/30 text-amber-500 text-[9px] px-1.5 py-0.5 rounded font-black uppercase tracking-wider ml-2 animate-pulse">⚡ 3x Boost</span>`
+          : '';
+
+        const upgrades = p.upgrades || {};
+        const multitapLvl = upgrades.multitap || 0;
+        const autoClickerLvl = upgrades.auto_clicker || 0;
+        const tonMineLvl = upgrades.ton_mine || 0;
+
+        return `
+          <tr class="hover:bg-slate-900/30 transition-colors">
+            <td class="py-4 px-6">
+              <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center font-bold text-xs border border-white/5 text-cyan-400">
+                  ${p.firstName ? p.firstName[0].toUpperCase() : '?' }
+                </div>
+                <div>
+                  <div class="font-bold text-sm text-slate-200 flex items-center">
+                    <span>${p.firstName || 'Clicker'}</span>
+                    ${boosterBadge}
+                  </div>
+                  <div class="text-[10px] text-slate-500 font-mono flex items-center space-x-2">
+                    <span>ID: ${p.telegramId}</span>
+                    ${p.username ? `<span>•</span> <span>@${p.username}</span>` : ''}
+                  </div>
+                  <div class="text-[9px] text-slate-400 mt-1 flex space-x-2">
+                    <span class="bg-slate-800/60 px-1.5 py-0.5 rounded border border-white/5">Multitap: Lvl ${multitapLvl}</span>
+                    <span class="bg-slate-800/60 px-1.5 py-0.5 rounded border border-white/5">Auto-Click: Lvl ${autoClickerLvl}</span>
+                    <span class="bg-slate-800/60 px-1.5 py-0.5 rounded border border-white/5">TG Mine: Lvl ${tonMineLvl}</span>
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td class="py-4 px-6 text-right font-black text-slate-200 font-mono text-sm">
+              TG ${parseFloat(p.balance).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
+            </td>
+            <td class="py-4 px-6 text-right font-bold text-slate-300 font-mono text-xs">
+              +${parseFloat(p.clickPower).toFixed(1)}
+            </td>
+            <td class="py-4 px-6 text-right font-bold text-slate-300 font-mono text-xs">
+              +${parseFloat(p.passiveIncomePerHour).toLocaleString()}/h
+            </td>
+            <td class="py-4 px-6 text-center">
+              ${statusBadge}
+            </td>
+            <td class="py-4 px-6 text-center">
+              <div class="flex items-center justify-center space-x-2">
+                <button onclick="openEditModal('${p.telegramId}')" class="p-2 bg-slate-800/80 hover:bg-slate-700/80 border border-white/5 rounded-lg text-slate-300 hover:text-cyan-400 transition-colors" title="Edit stats">
+                  <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="deleteUser('${p.telegramId}', '${p.firstName || 'Clicker'}')" class="p-2 bg-slate-800/80 hover:bg-red-500/20 border border-white/5 rounded-lg text-slate-400 hover:text-red-500 transition-colors" title="Delete User">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // Modal Control
+    function openEditModal(telegramId) {
+      const p = players.find(x => x.telegramId === telegramId);
+      if (!p) return;
+
+      document.getElementById('edit-tg-id').value = p.telegramId;
+      document.getElementById('display-tg-id').value = p.telegramId;
+      document.getElementById('display-first-name').value = p.firstName || 'Anonymous';
+      document.getElementById('display-username').value = p.username ? `@${p.username}` : 'none';
+      document.getElementById('edit-balance').value = p.balance;
+      document.getElementById('edit-click-power').value = p.clickPower;
+      document.getElementById('edit-passive-income').value = p.passiveIncomePerHour;
+      document.getElementById('edit-flagged').checked = p.flaggedAsCheater;
+
+      // Populate Upgrades
+      const upgrades = p.upgrades || {};
+      document.getElementById('edit-upgrade-multitap').value = upgrades.multitap || 0;
+      document.getElementById('edit-upgrade-autoclicker').value = upgrades.auto_clicker || 0;
+      document.getElementById('edit-upgrade-tonmine').value = upgrades.ton_mine || 0;
+
+      // Populate Booster
+      const boosterExpiryDiv = document.getElementById('display-booster-expiry');
+      if (p.boosterExpiresAt) {
+        const expiryDate = new Date(p.boosterExpiresAt);
+        const now = new Date();
+        if (expiryDate > now) {
+          const diffMin = Math.round((expiryDate - now) / 60000);
+          boosterExpiryDiv.innerText = `${expiryDate.toLocaleTimeString()} (${diffMin}m left)`;
+          boosterExpiryDiv.className = "text-[10px] text-amber-400 font-mono py-1.5 font-bold";
+        } else {
+          boosterExpiryDiv.innerText = 'Expired';
+          boosterExpiryDiv.className = "text-[10px] text-slate-500 font-mono py-1.5";
+        }
+      } else {
+        boosterExpiryDiv.innerText = 'Inactive';
+        boosterExpiryDiv.className = "text-[10px] text-slate-500 font-mono py-1.5";
+      }
+      document.getElementById('edit-booster-state').value = 'keep';
+
+      document.getElementById('edit-modal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-modal').classList.add('hidden');
+    }
+
+    async function submitEdit(event) {
+      event.preventDefault();
+      const tgId = document.getElementById('edit-tg-id').value;
+
+      // Assemble upgrades
+      const upgrades = {
+        multitap: parseInt(document.getElementById('edit-upgrade-multitap').value) || 0,
+        auto_clicker: parseInt(document.getElementById('edit-upgrade-autoclicker').value) || 0,
+        ton_mine: parseInt(document.getElementById('edit-upgrade-tonmine').value) || 0,
+      };
+
+      // Handle booster expiry update
+      const boosterState = document.getElementById('edit-booster-state').value;
+      let boosterExpiresAt = undefined; // keep current
+
+      if (boosterState === 'none') {
+        boosterExpiresAt = null;
+      } else if (boosterState === '5min') {
+        boosterExpiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+      } else if (boosterState === '30min') {
+        boosterExpiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+      } else if (boosterState === '24h') {
+        boosterExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+      }
+
+      const updates = {
+        balance: parseFloat(document.getElementById('edit-balance').value),
+        clickPower: parseFloat(document.getElementById('edit-click-power').value),
+        passiveIncomePerHour: parseFloat(document.getElementById('edit-passive-income').value),
+        flaggedAsCheater: document.getElementById('edit-flagged').checked,
+        upgrades,
+      };
+
+      if (boosterExpiresAt !== undefined) {
+        updates.boosterExpiresAt = boosterExpiresAt;
+      }
+
+      try {
+        const response = await fetch(`/api/admin/users/${tgId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(updates),
+        });
+
+        if (!response.ok) throw new Error('Failed to save changes');
+        closeEditModal();
+        fetchUsers();
+      } catch (err) {
+        alert(err.message || 'Error occurred');
+      }
+    }
+
+    async function deleteUser(telegramId, name) {
+      const ok = confirm(`🛑 DANGER: Are you sure you want to permanently delete player "${name}" (ID: ${telegramId})?\nThis action CANNOT be undone.`);
+      if (!ok) return;
+
+      try {
+        const response = await fetch(`/api/admin/users/${telegramId}`, {
+          method: 'DELETE',
+        });
+
+        if (!response.ok) throw new Error('Failed to delete user');
+        fetchUsers();
+      } catch (err) {
+        alert(err.message || 'Error occurred');
+      }
+    }
+  </script>
+</body>
+</html>
